@@ -6,7 +6,7 @@ See your headset’s battery percentage and charging state on your DashHub scree
 
 ## Screenshots
 
-Captured in the running [DashHub app](https://github.com/08Robfin/DashHub/tree/68afaff) with HeadsetControl 4.4.0’s built-in test device. The 42% reading comes from that device. All four tiles come from the extension library.
+The v0.2.0 screenshots below were captured in the running [DashHub app](https://github.com/08Robfin/DashHub/tree/68afaff) with HeadsetControl 4.4.0’s built-in test device. The 42% reading comes from that device. All four tiles come from the extension library.
 
 ![DashHub library showing all four widgets and the sidetone style controls](docs/images/styles.png)
 
@@ -27,15 +27,17 @@ Captured in the running [DashHub app](https://github.com/08Robfin/DashHub/tree/6
 | Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. |
 | Sidetone | Use On/Off, numbered levels or a slider, depending on the headset. |
 | Headset lights | Switch the lights on or off. |
-| Auto-off | Drag to 0 (Off) or 1–90 minutes. |
+| Auto-off | Choose a supported preset or drag within the driver’s timer range. Off disables automatic shutoff. |
 
-Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. **Requested** is the last value you chose on this screen. Many headsets cannot report their current settings. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
+Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. For sidetone, **Requested** is the last value you chose on this screen. For auto-off, **Command accepted** means HeadsetControl reported a successful write. The timer widget shows command feedback because the CLI does not read the current timer back. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
 
 ## Compatibility
 
 Each widget checks the capabilities HeadsetControl reports, including on models unknown to this extension. Unsupported controls show a message. Headsets without battery reporting can still use their supported controls. Support varies by model, connection and operating system.
 
 Sidetone uses [driver mappings](https://github.com/Sapd/HeadsetControl/tree/4.4.0/lib/devices) for known models. Examples include On/Off on HyperX Cloud 3, Off and levels 1–3 on SteelSeries Arctis Nova 7, and Low/Medium/High on Poly Voyager Focus 2 (BT700). Other drivers use stepped sliders or the standard 0–128 command range. Several slider positions may correspond to the same hardware step. Use **Extensions → HeadsetControl → Sidetone control** to override automatic selection. Automations use the command range directly.
+
+Auto-off uses the same approach for drivers with verified presets or narrower limits. The Logitech G535, Arctis Nova Pro Wireless, Sony INZONE H9 II and other mapped models offer a list of supported choices. Drivers without a verified mapping use the CLI’s 0–90 minute range. HeadsetControl 4.4.0 rejects commands above 90 minutes, so longer hardware presets are unavailable through this extension.
 
 The compatibility test uses simulated responses based on the [4.4.0 device table](https://github.com/Sapd/HeadsetControl/blob/4.4.0/README.md#supported-devices). It checks all 60 hardware entries. Physical devices have not been tested.
 

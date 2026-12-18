@@ -62,5 +62,9 @@
   "headsetcontrol.shape": "Based on tile shape",
   "headsetcontrol.horizontal": "Horizontal",
   "headsetcontrol.vertical": "Vertical",
-  "headsetcontrol.show_value": "Show value"
+  "headsetcontrol.show_value": "Show value",
+  "headsetcontrol.timer_choose": "Choose a timeout",
+  "headsetcontrol.timer_saving": "Sending…",
+  "headsetcontrol.timer_sent": "Command accepted",
+  "headsetcontrol.timer_failed": "Could not set timer"
 }

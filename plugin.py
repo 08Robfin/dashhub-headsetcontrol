@@ -50,6 +50,28 @@ LEVELS = {
 }
 
 
+# HeadsetControl 4.4.0 driver settings, limited to the CLI's 0–90 minute range.
+AUTO_OFF_PRESETS = {
+    "Audeze Maxwell": [0, 5, 10, 15, 30, 45, 60, 90],
+    "Audeze Maxwell 2": [0, 5, 10, 15, 30, 45, 60, 90],
+    "Lenovo Wireless VoIP Headset": [0, 60],
+    "Logitech G535": [0, 1, 2, 5, 10, 15, 30],
+    "Sony INZONE H9 II": [0, 5, 15, 30, 60],
+    "SteelSeries Arctis Nova 3P Wireless": [0, 1, 5, 10, 15, 30, 45, 60, 75, 90],
+    "SteelSeries Arctis Nova Pro Wireless": [0, 1, 5, 10, 15, 30, 60],
+    "SteelSeries Arctis Pro Wireless": list(range(0, 91, 10)),
+    **{driver: list(range(0, 91, 5)) for driver, mode in SIDETONE_MODES.items() if mode == "jabra"},
+}
+AUTO_OFF_MAXIMUMS = {
+    "HyperX Cloud II Wireless (Kingston)": 30,
+    "ROCCAT Elo 7.1 Air": 60,
+}
+
+
+def auto_off_control(driver):
+    return {"presets": AUTO_OFF_PRESETS.get(driver), "maximum": AUTO_OFF_MAXIMUMS.get(driver, 90)}
+
+
 def sidetone_control(device, preference):
     driver = device.get("device")
     mode = SIDETONE_MODES.get(driver, "slider") if preference == "auto" else preference
@@ -217,6 +239,8 @@ class HeadsetControl(Plugin):
             self.publish({
                 "capabilities": capabilities,
                 "sidetone": control,
+                "auto_off": auto_off_control(device.get("device")),
+                "device_id": [device.get(key) for key in ("device", "id_vendor", "id_product")],
                 "device": device.get("product") or device.get("device"),
                 "battery_percent": percent,
                 "charging": status == "charging",

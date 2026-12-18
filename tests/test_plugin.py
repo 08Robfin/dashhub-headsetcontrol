@@ -77,3 +77,18 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
             self.plugin._query = AsyncMock(return_value=payload)
             await action(value)
             self.plugin._query.assert_awaited_with("headsetcontrol", flag, expected)
+
+    async def test_timer_profiles_are_published_with_device_capabilities(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        for model, presets, maximum in [
+            ("Logitech G535", [0, 1, 2, 5, 10, 15, 30], 90),
+            ("SteelSeries Arctis Nova Pro Wireless", [0, 1, 5, 10, 15, 30, 60], 90),
+            ("Sony INZONE H9 II", [0, 5, 15, 30, 60], 90),
+            ("HyperX Cloud II Wireless (Kingston)", None, 30),
+            ("Other", None, 90),
+        ]:
+            device = {"device": model, "capabilities": ["CAP_INACTIVE_TIME"]}
+            self.plugin._query = AsyncMock(return_value={"devices": [device]})
+            await self.plugin.poll()
+            state = self.plugin.publish.call_args.args[0]
+            self.assertEqual(state["auto_off"], {"presets": presets, "maximum": maximum})

@@ -125,3 +125,26 @@
         gap: 0.7em;
     }
 }
+
+.headsetcontrol-timer {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.headsetcontrol-timer select {
+    width: 100%;
+    min-height: 0;
+    color: var(--text);
+    background: var(--raise);
+    border: 1px solid var(--line);
+    border-radius: 0.5em;
+    padding-inline: 0.55em;
+    font: inherit;
+}
+
+.headsetcontrol-timer-status {
+    position: absolute;
+    right: 0.7em;
+    bottom: 0.3em;
+    color: var(--text);
+    pointer-events: none;
+}

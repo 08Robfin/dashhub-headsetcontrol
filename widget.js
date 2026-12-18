@@ -46,22 +46,60 @@ function Battery({ w }) {
 
 registerWidget("headsetcontrol.battery", Battery);
 
-function Slider({ w, title, minutes, levels, send, current, reading }) {
+function minutesLabel(value) {
+    return value === 0 ? t("headsetcontrol.off") : t("headsetcontrol.minutes_short", { count: value });
+}
+
+function AutoOffPresets({ title, presets, send }) {
+    const { useState } = window.DashHub.hooks;
+    const [selection, setSelection] = useState("");
+    const [status, setStatus] = useState("timer_choose");
+    async function apply(event) {
+        const value = event.currentTarget.value;
+        setSelection(value);
+        setStatus("timer_saving");
+        if (await send(Number(value))) {
+            setStatus("timer_sent");
+        } else {
+            setSelection("");
+            setStatus("timer_failed");
+        }
+    }
+    return html`<div class="headsetcontrol-control headsetcontrol-timer" data-noswipe>
+        <strong>${title}</strong>
+        <select aria-label=${title} value=${selection} disabled=${status === "timer_saving"} onChange=${apply}>
+            <option value="" disabled>${t("headsetcontrol.timer_choose")}</option>
+            ${presets.map(value => html`<option key=${value} value=${String(value)}>${minutesLabel(value)}</option>`)}
+        </select>
+        <small role="status">${status !== "timer_choose" && t("headsetcontrol." + status)}</small>
+    </div>`;
+}
+
+function Slider({ w, title, minutes, maximum, levels, send, current, reading }) {
     const { useState, useRef, useEffect } = window.DashHub.hooks;
     const [draft, setDraft] = useState(null);
     const timer = useRef();
     const keyboard = useRef(false);
     useEffect(() => () => clearTimeout(timer.current), []);
-    const max = minutes ? 90 : levels ? levels.length - 1 : 128;
+    const [timerStatus, setTimerStatus] = useState(null);
+    const lastSend = useRef(0);
+    const max = minutes ? maximum : levels ? levels.length - 1 : 128;
     const value = draft ?? current ?? 0;
     const amount = draft === null && current == null ? t("headsetcontrol.adjust")
         : !value ? t("headsetcontrol.off")
-        : minutes ? t("headsetcontrol.minutes_short", { count: value }) : String(value);
-    const label = draft !== null ? t("headsetcontrol.requested", { amount })
+        : minutes ? minutesLabel(value) : String(value);
+    const label = draft !== null && !minutes ? t("headsetcontrol.requested", { amount })
         : reading ? t("headsetcontrol.current", { reading }) : amount;
     function commit(event) {
         const index = Number(event.currentTarget.value);
-        const apply = () => send(levels ? levels[index] : index);
+        const request = ++lastSend.current;
+        const apply = async () => {
+            if (minutes) setTimerStatus("timer_saving");
+            const ok = await send(levels ? levels[index] : index);
+            if (request !== lastSend.current) return;
+            if (!ok) setDraft(null);
+            if (minutes) setTimerStatus(ok ? "timer_sent" : "timer_failed");
+        };
         clearTimeout(timer.current);
         if (keyboard.current) timer.current = setTimeout(apply, 250);
         else apply();
@@ -83,8 +121,14 @@ function Slider({ w, title, minutes, levels, send, current, reading }) {
             aria-label=${title} aria-valuetext=${label}
             onPointerDown=${() => { keyboard.current = false; }}
             onKeyDown=${() => { keyboard.current = true; }}
-            onInput=${e => setDraft(Number(e.currentTarget.value))}
+            onInput=${e => {
+                setDraft(Number(e.currentTarget.value));
+                if (minutes) setTimerStatus(null);
+            }}
             onChange=${commit} />
+        ${minutes && timerStatus && html`<small class="headsetcontrol-timer-status" role="status">
+            ${t("headsetcontrol." + timerStatus)}
+        </small>`}
     </div>`;
 }
 
@@ -114,9 +158,14 @@ function registerControl(action, field, capability) {
                 reading = tone.mode === "poly" ? t("headsetcontrol." + ["low", "medium", "high"][current])
                     : !current ? t("headsetcontrol.off") : options?.length === 2 ? t("headsetcontrol.on") : String(current);
             }
+            const autoOff = action === "auto_off" ? data.auto_off : null;
+            if (autoOff?.presets) {
+                return html`<${AutoOffPresets} key=${JSON.stringify(data.device_id)}
+                    title=${title} presets=${autoOff.presets} send=${send} />`;
+            }
             if (!options) {
-                return html`<${Slider} key=${JSON.stringify([data.device, tone?.levels, current])}
-                    title=${title} minutes=${action === "auto_off"} current=${current}
+                return html`<${Slider} key=${JSON.stringify([data.device_id, tone?.levels, current, autoOff?.maximum])}
+                    title=${title} minutes=${action === "auto_off"} maximum=${autoOff?.maximum ?? 90} current=${current}
                     w=${w} reading=${reading} levels=${tone?.levels} send=${send} />`;
             }
             body = html`<div class="headsetcontrol-options">

@@ -1,5 +1,11 @@
 name: Package HeadsetControl
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag
+        required: true
+        type: string
 permissions:
   contents: write
 jobs:
@@ -12,9 +18,10 @@ jobs:
           persist-credentials: false
       - name: Package the extension and attach it to the draft release
         env:
+          RELEASE_TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
           git archive --format=zip --prefix=headsetcontrol/ -o dashhub-headsetcontrol.zip HEAD LICENSE README.md docs/images dashhub.json plugin.py locales/en.json widget.css widget.js
           unzip -t dashhub-headsetcontrol.zip
-          gh release upload v0.2.0 dashhub-headsetcontrol.zip
+          gh release upload "$RELEASE_TAG" dashhub-headsetcontrol.zip
