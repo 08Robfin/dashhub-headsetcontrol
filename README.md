@@ -1,5 +1,7 @@
 # HeadsetControl for DashHub
 
+<img src="logo.svg" alt="HeadsetControl logo" width="96" height="96">
+
 See your headset’s battery percentage and charging state on your DashHub screen. Drag any of four widgets from the HeadsetControl library onto your dashboard. Sidetone is how much of your own microphone you hear in the headset.
 
 [Download the extension ZIP](https://github.com/08Robfin/dashhub-headsetcontrol/releases/latest/download/dashhub-headsetcontrol.zip) · [Windows setup](#windows-setup) · [Install locally](#install-locally)
