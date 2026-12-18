@@ -5,34 +5,15 @@
 
 .headsetcontrol-heading {
     display: flex;
-    gap: 0.5em;
+    gap: 0.6em;
     align-items: center;
-    font-size: calc(14px * var(--ts, 1));
+    font-size: calc(15px * var(--ts, 1));
     font-weight: 500;
-    line-height: 1.25;
-}
-
-.headsetcontrol-heading svg {
-    flex: none;
-    width: 1.35em;
-    height: 1.35em;
-}
-
-.headsetcontrol-name {
-    min-width: 0;
     overflow-wrap: anywhere;
-    text-wrap: balance;
 }
 
 .headsetcontrol-battery {
     text-align: left;
-    gap: 7px;
-    padding-inline: clamp(8px, 7cqw, 16px);
-}
-
-.headsetcontrol-battery .bar-text {
-    font-size: calc(clamp(13px, 7cqw, 16px) * var(--ts, 1));
-    font-variant-numeric: tabular-nums;
 }
 
 .headsetcontrol-battery .bar.high {
@@ -130,72 +111,6 @@
 @container (max-height: 90px) {
     .headsetcontrol-options .key svg {
         display: none;
-    }
-}
-
-@container (min-height: 110px) and (max-aspect-ratio: 3 / 2) {
-    .bars.headsetcontrol-battery {
-        gap: clamp(8px, 6cqh, 16px);
-        padding-block: clamp(10px, 7cqh, 22px);
-    }
-
-    .headsetcontrol-battery .bar {
-        flex: 1;
-        min-height: 0;
-        grid-template-rows: minmax(0, 1fr) auto;
-        row-gap: clamp(6px, 4cqh, 12px);
-    }
-
-    .headsetcontrol-battery .bar-label,
-    .headsetcontrol-battery .bar-text {
-        grid-row: 2;
-    }
-
-    .headsetcontrol-battery .bar-track {
-        grid-row: 1;
-        align-self: center;
-        height: min(100%, 46cqh);
-        border-radius: clamp(6px, 5cqw, 14px);
-    }
-
-    .headsetcontrol-battery .bar-fill {
-        border-radius: inherit;
-        background: var(--accent);
-    }
-
-    .headsetcontrol-battery .bar.high .bar-fill {
-        background: var(--accent-hi);
-    }
-}
-
-@container (min-width: 260px) and (min-aspect-ratio: 2 / 1) {
-    .bars.headsetcontrol-battery {
-        flex-direction: row;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .headsetcontrol-heading {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .headsetcontrol-battery .bar {
-        flex: 1;
-        min-width: 0;
-    }
-}
-
-@container (max-height: 74px) and (max-width: 200px) {
-    .bars.headsetcontrol-battery {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        padding-block: 4px;
-    }
-
-    .headsetcontrol-battery .bar {
-        flex: none;
     }
 }
 

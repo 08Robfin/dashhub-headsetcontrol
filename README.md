@@ -26,7 +26,7 @@ The screenshots show extension v0.2.1 running in DashHub 0.4.2 with HeadsetContr
 | Headset lights | Switch the lights on or off. |
 | Auto-off | Choose a supported preset or drag within the driver’s timer range. Off disables automatic shutoff. |
 
-Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. For sidetone, **Requested** is the last value you chose on this screen. For auto-off, **Command accepted** means HeadsetControl reported a successful write. The timer widget shows command feedback because the CLI does not read the current timer back. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
+Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. For sidetone, **Requested** is the last value you chose on this screen. For auto-off, **Command sent** means HeadsetControl reported a successful write. If the driver reports a different timeout, DashHub shows both values. The timer widget shows command feedback because the CLI does not read the current timer back. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
 
 ## Compatibility
 
@@ -34,7 +34,7 @@ Each widget checks the capabilities HeadsetControl reports, including on models 
 
 Sidetone uses [driver mappings](https://github.com/Sapd/HeadsetControl/tree/4.4.0/lib/devices) for known models. Examples include On/Off on HyperX Cloud 3, Off and levels 1–3 on SteelSeries Arctis Nova 7, and Low/Medium/High on Poly Voyager Focus 2 (BT700). Other drivers use stepped sliders or the standard 0–128 command range. Several slider positions may correspond to the same hardware step. Use **Extensions → HeadsetControl → Sidetone control** to override automatic selection. Automations use the command range directly.
 
-Auto-off uses the same approach for drivers with verified presets or narrower limits. The Logitech G535, Arctis Nova Pro Wireless, Sony INZONE H9 II and other mapped models offer a list of supported choices. Drivers without a verified mapping use the CLI’s 0–90 minute range. HeadsetControl 4.4.0 rejects commands above 90 minutes, so longer hardware presets are unavailable through this extension.
+Auto-off uses the same approach for drivers with verified presets or narrower limits. The Logitech G535, Arctis Nova Pro Wireless, Sony INZONE H9 II and other mapped models offer a list of supported choices. Drivers without a verified mapping use the CLI’s 0–90 minute range. For example, the Nova 7 driver passes the minutes directly to the headset and echoes the input. It exposes no list of firmware presets. HeadsetControl 4.4.0 rejects commands above 90 minutes, so longer hardware presets are unavailable through this extension.
 
 The compatibility test uses simulated responses based on the [4.4.0 device table](https://github.com/Sapd/HeadsetControl/blob/4.4.0/README.md#supported-devices). It checks all 60 hardware entries. Physical devices have not been tested.
 

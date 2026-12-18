@@ -286,6 +286,11 @@ class HeadsetControl(Plugin):
                 detail = outcome.get("error_message") or next(iter(errors.values()), None)
                 raise RuntimeError(detail or self.t("headsetcontrol.command_failed"))
 
+            # Some drivers report the rounded timeout even on a successful write.
+            reported = outcome.get("value")
+            if capability == "CAP_INACTIVE_TIME" and type(reported) is int and reported != value:
+                raise RuntimeError(self.t("headsetcontrol.timer_changed", actual=reported, wanted=value))
+
     def _whole_number(self, value, maximum):
         try:
             if not isinstance(value, bool):

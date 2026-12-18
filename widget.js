@@ -27,8 +27,6 @@ function Battery({ w }) {
     const reading = hasLevel ? `${percent}%` : status;
     const name = w.display_name?.trim() || headset.device || t("headsetcontrol.battery");
     const detail = needsHelp ? t("headsetcontrol.help") : name;
-    // Keep a trailing model number with the word that precedes it.
-    const displayName = detail.replace(/\s+(\d[\w+.-]*)$/u, "\u00a0$1");
     const press = needsHelp ? () => openSheet(Help, { w }) : () => run(w, "headsetcontrol.read_battery", {});
     return html`
         <${Key} class="headsetcontrol-tile" onPress=${press}
@@ -37,7 +35,7 @@ function Battery({ w }) {
             ${hasLevel ? html`<div class="bars headsetcontrol-battery">
                 <div class="headsetcontrol-heading">
                     <${Icon} name=${headset.charging ? "battery-charging" : "headphones"} size=${22} />
-                    <span class="headsetcontrol-name">${displayName}</span>
+                    <span class="headsetcontrol-name">${name}</span>
                 </div>
                 <${Bar} label=${headset.charging ? status : t("headsetcontrol.available")} text=${reading} ratio=${percent / 100}
                     alert=${percent <= 15 && !headset.charging ? 0 : 2} />

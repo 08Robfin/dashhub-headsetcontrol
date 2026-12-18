@@ -116,3 +116,11 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
         self.plugin._query = AsyncMock(return_value=payload)
         await self.plugin.auto_off(15)
         self.plugin._query.assert_awaited_with("headsetcontrol", "-i", "15")
+
+    async def test_timer_reports_rounded_value_even_on_success(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        payload = {"devices": [{"device": "Other", "capabilities": ["CAP_INACTIVE_TIME"]}],
+                   "actions": [{"capability": "CAP_INACTIVE_TIME", "status": "success", "value": 30}]}
+        self.plugin._query = AsyncMock(return_value=payload)
+        with self.assertRaisesRegex(RuntimeError, "timer_changed"):
+            await self.plugin.auto_off(20)
