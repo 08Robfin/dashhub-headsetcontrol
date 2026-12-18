@@ -60,7 +60,7 @@ Assign any of these actions to a DashHub button or automation.
 | --- | --- |
 | Set headset sidetone | 0–128, where 0 turns sidetone off |
 | Set headset lights | On or off |
-| Set headset auto-off timer | 0–90 minutes, where 0 disables the timer |
+| Set headset auto-off timer | 0–90 minutes, subject to the connected model’s known presets and limits. A value of 0 disables auto-off. |
 | Refresh headset battery | Updates the battery tile |
 
 This extension targets one supported headset at a time. Unplug other supported headset dongles if DashHub shows **Connect one supported headset at a time**. Individual controls depend on your headset. Some models report charging without giving a percentage. To check what HeadsetControl itself sees, run `headsetcontrol -b -o json` with the headset powered on and connected to the DashHub host.

@@ -125,6 +125,7 @@ class HeadsetControl(Plugin):
     description = "headsetcontrol.description"
     icon = "headphones"
     interval = 30
+    reads = ()
     settings = [
         field("sidetone_mode", "headsetcontrol.mode", kind="select", default="auto",
               choices=[(key, "headsetcontrol." + key) for key in ("auto", "switch", "three", "slider")]),
@@ -262,6 +263,14 @@ class HeadsetControl(Plugin):
                 raise RuntimeError(self.t("headsetcontrol.unknown"))
             if capability not in caps:
                 raise RuntimeError(self.t("headsetcontrol.not_supported"))
+            if capability == "CAP_INACTIVE_TIME":
+                timer = auto_off_control(devices[0].get("device"))
+                presets = timer["presets"]
+                if presets is not None and value not in presets:
+                    choices = ", ".join(str(minutes) for minutes in presets)
+                    raise ValueError(self.t("headsetcontrol.timer_presets_error", choices=choices))
+                if value > timer["maximum"]:
+                    raise ValueError(self.t("headsetcontrol.range_error", max=timer["maximum"]))
             result = await self._query(executable, flag, str(value))
             devices = result["devices"]
             if not devices:

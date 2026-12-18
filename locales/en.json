@@ -68,5 +68,6 @@
   "headsetcontrol.timer_choose": "Choose a timeout",
   "headsetcontrol.timer_saving": "Sending…",
   "headsetcontrol.timer_sent": "Command accepted",
+  "headsetcontrol.timer_presets_error": "This headset supports these auto-off values in minutes: {choices}. Use 0 to turn auto-off off.",
   "headsetcontrol.timer_failed": "Could not set timer"
 }

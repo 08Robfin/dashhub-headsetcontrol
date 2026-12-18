@@ -15,13 +15,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ inputs.tag }}
           persist-credentials: false
       - name: Package the extension and attach it to the draft release
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_REF: refs/tags/${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
-          git archive --format=zip --prefix=headsetcontrol/ -o dashhub-headsetcontrol.zip HEAD LICENSE README.md headsetcontrol-logo.svg docs/images dashhub.json plugin.py locales/en.json widget.css widget.js
+          git archive --format=zip --prefix=headsetcontrol/ -o dashhub-headsetcontrol.zip "$RELEASE_REF" LICENSE README.md headsetcontrol-logo.svg docs/images dashhub.json plugin.py locales/en.json widget.css widget.js
           unzip -t dashhub-headsetcontrol.zip
-          gh release upload "$RELEASE_TAG" dashhub-headsetcontrol.zip
+          gh release upload "$RELEASE_TAG" dashhub-headsetcontrol.zip --clobber

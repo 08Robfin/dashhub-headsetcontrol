@@ -8,7 +8,7 @@ from plugin import HeadsetControl
 class BatteryTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.plugin = HeadsetControl(None, None)
-        self.plugin.t = lambda key: key
+        self.plugin.t = lambda key, **values: key
         self.plugin.publish = Mock()
         await self.plugin.start()
 
@@ -92,3 +92,27 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
             await self.plugin.poll()
             state = self.plugin.publish.call_args.args[0]
             self.assertEqual(state["auto_off"], {"presets": presets, "maximum": maximum})
+
+
+    async def test_timer_action_rejects_invalid_values_before_writing(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        for model, value, error in [
+            ("Logitech G535", 20, "timer_presets_error"),
+            ("HyperX Cloud II Wireless (Kingston)", 31, "range_error"),
+        ]:
+            with self.subTest(model=model, value=value):
+                device = {"device": model, "capabilities": ["CAP_INACTIVE_TIME"]}
+                self.plugin._query = AsyncMock(return_value={"devices": [device]})
+                with self.assertRaisesRegex(ValueError, error):
+                    await self.plugin.auto_off(value)
+                self.plugin._query.assert_awaited_once_with("headsetcontrol", "--capabilities")
+
+    async def test_timer_action_writes_a_valid_g535_preset(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        device = {"device": "Logitech G535", "capabilities": ["CAP_INACTIVE_TIME"]}
+        payload = {"devices": [device], "actions": [
+            {"capability": "CAP_INACTIVE_TIME", "status": "success"},
+        ]}
+        self.plugin._query = AsyncMock(return_value=payload)
+        await self.plugin.auto_off(15)
+        self.plugin._query.assert_awaited_with("headsetcontrol", "-i", "15")
