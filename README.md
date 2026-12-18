@@ -1,6 +1,6 @@
 # HeadsetControl for DashHub
 
-See your headset’s battery percentage and charging state on your DashHub screen. Add DashHub buttons or automations for sidetone, lights and the auto-off timer. Sidetone is how much of your own microphone you hear in the headset.
+See your headset’s battery percentage and charging state on your DashHub screen. Drag any of four widgets from the HeadsetControl library onto your dashboard. Sidetone is how much of your own microphone you hear in the headset.
 
 ## Requirements
 
@@ -8,7 +8,24 @@ See your headset’s battery percentage and charging state on your DashHub scree
 - [HeadsetControl 4.4 or later](https://github.com/Sapd/HeadsetControl/releases) on the computer running DashHub.
 - One [supported headset](https://github.com/Sapd/HeadsetControl#supported-devices) connected to that computer. Available controls vary by model and operating system.
 
-## DashHub screenshots
+## Widgets
+
+| Widget | What you can do |
+| --- | --- |
+| Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. |
+| Sidetone | Choose Off, 64 or 128. |
+| Headset lights | Switch the lights on or off. |
+| Auto-off | Disable the timer or choose 15 or 30 minutes. |
+
+The control buttons send commands. They do not show the current hardware setting. For custom levels and times, use the actions below.
+
+## Windows setup
+
+If you see **Check HeadsetControl**, install [HeadsetControl](https://github.com/Sapd/HeadsetControl/releases) on the PC running DashHub. The extension does not include the program. Restart DashHub after installing. If automatic detection fails, find `headsetcontrol.exe` in File Explorer, right-click it, choose **Copy as path**, and paste that into **Extensions → HeadsetControl → HeadsetControl executable**. Save and retry on the dashboard.
+
+To check a portable copy, open PowerShell in its folder and run `.\headsetcontrol.exe -b -o json`. If no level is reported, turn on the headset and check its USB receiver and model support. Some devices only report charging while plugged in.
+
+## Earlier battery widget screenshots
 
 These captures show the extension running in DashHub 0.4.2 with HeadsetControl’s built-in test headset. The battery tile and control buttons are rendered by DashHub. The buttons are examples you can add in the editor.
 
@@ -29,7 +46,7 @@ These captures show the extension running in DashHub 0.4.2 with HeadsetControl�
 1. Install [HeadsetControl 4.4 or later](https://github.com/Sapd/HeadsetControl/releases) on the computer running DashHub. On Windows, either the installer or the portable `headsetcontrol.exe` works. Use the [supported headset table](https://github.com/Sapd/HeadsetControl#supported-devices) to check the exact model and supported features.
 2. Download `dashhub-headsetcontrol.zip` from the [latest release](https://github.com/08Robfin/dashhub-headsetcontrol/releases/latest). Extract it and put the `headsetcontrol` folder inside `%APPDATA%\com.dashhub.desktop\extensions` on Windows. On Linux use `~/.local/share/com.dashhub.desktop/extensions`. On macOS use `~/Library/Application Support/com.dashhub.desktop/extensions`.
 3. Restart the DashHub server and enable **HeadsetControl** in **Editor → Extensions**. The package targets DashHub 0.4.2.
-4. If DashHub cannot find the CLI on PATH, enter its full executable path in the extension settings. For a portable Windows build, use the path to `headsetcontrol.exe`.
+4. If automatic detection fails, enter its full executable path in the extension settings. For a portable Windows build, use the path to `headsetcontrol.exe`.
 5. Add the **Headset battery** widget from the library. It updates roughly every 30 seconds while a screen is connected. Tap it to refresh.
 
 ## Add controls

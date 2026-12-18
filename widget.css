@@ -19,8 +19,8 @@
     overflow: hidden;
     color: var(--text-2);
     font-size: 0.82em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .headsetcontrol-meter {
@@ -39,4 +39,62 @@
 
 .headsetcontrol-meter > .low {
     background: #f0886f;
+}
+
+.headsetcontrol-status {
+    font-weight: 650;
+    line-height: 1.15;
+    white-space: normal;
+}
+
+.headsetcontrol-help {
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.key.headsetcontrol-retry {
+    position: relative;
+    background: var(--raise);
+    border-radius: 0.6em;
+    margin-top: 1em;
+    width: 8em;
+    height: 3em;
+}
+
+.headsetcontrol-control {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 0.5em;
+    gap: 0.4em;
+    text-align: center;
+    background: var(--tile);
+    border-radius: inherit;
+}
+
+.headsetcontrol-options {
+    display: flex;
+    gap: 0.3em;
+    min-height: 0;
+}
+
+.headsetcontrol-options > .key {
+    position: relative;
+    border-radius: 0.6em;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9em;
+    background: var(--line);
+}
+
+.headsetcontrol-help > * {
+    flex-shrink: 0;
+}
+
+.headsetcontrol-help .sheet-title {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
 }

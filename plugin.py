@@ -8,6 +8,22 @@ from pathlib import Path
 from dashhub.api import Plugin, action, field
 
 
+def installed_executables():
+    if os.name == "nt":
+        for key in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
+            root = os.environ.get(key)
+            if not root or not Path(root).is_absolute():
+                continue
+            base = Path(root) / "Programs" if key == "LOCALAPPDATA" else Path(root)
+            # CPack can append the version to the installation directory.
+            for folder in [base / "HeadsetControl", *sorted(base.glob("headsetcontrol [0-9]*"), reverse=True)]:
+                yield folder / "bin" / "headsetcontrol.exe"
+                yield folder / "headsetcontrol.exe"
+    else:
+        yield Path("/opt/homebrew/bin/headsetcontrol")
+        yield Path("/usr/local/bin/headsetcontrol")
+
+
 class HeadsetControl(Plugin):
     id = "headsetcontrol"
     name = "headsetcontrol.name"
@@ -26,6 +42,11 @@ class HeadsetControl(Plugin):
             h=2,
             may=["headsetcontrol.read_battery"],
         ),
+        *[
+            dict(type=f"headsetcontrol.{key}", label=f"headsetcontrol.{key}_widget",
+                 icon=icon, w=4, h=2, may=[f"headsetcontrol.{key}"])
+            for key, icon in (("sidetone", "mic"), ("lights", "lightbulb"), ("auto_off", "timer"))
+        ],
     ]
 
     async def start(self):
@@ -47,6 +68,9 @@ class HeadsetControl(Plugin):
         executable = shutil.which("headsetcontrol.exe" if os.name == "nt" else "headsetcontrol")
         if executable:
             return os.path.abspath(executable)
+        for candidate in installed_executables():
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                return str(candidate)
         raise RuntimeError(self.t("headsetcontrol.install"))
 
     async def _query(self, executable, *arguments):
@@ -82,7 +106,7 @@ class HeadsetControl(Plugin):
                 result = await self._query(self._executable(), "-b")
             except RuntimeError as exc:
                 self._status = str(exc)
-                self.publish({"message": self._status, "battery_percent": None})
+                self.publish({"status": "setup", "message": self._status, "battery_percent": None})
                 return
             devices = result["devices"]
             self._status = None
