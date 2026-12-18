@@ -6,13 +6,11 @@ See your headset’s battery percentage and charging state on your DashHub scree
 
 ## Screenshots
 
-The v0.2.0 screenshots below were captured in the running [DashHub app](https://github.com/08Robfin/DashHub/tree/68afaff) with HeadsetControl 4.4.0’s built-in test device. The 42% reading comes from that device. All four tiles come from the extension library.
+The screenshots show extension v0.2.1 running in DashHub 0.4.2 with HeadsetControl 4.4.0’s built-in test device. All four widgets come from the extension library.
 
-![DashHub library showing all four widgets and the sidetone style controls](docs/images/styles.png)
+![Dashboard showing battery, sidetone, headset lights and auto-off](docs/images/store-dashboard.png)
 
-![Dashboard with battery, sidetone, lights and auto-off](docs/images/dashboard.png)
-
-[View the library](docs/images/editor.png) · [View a phone layout with unsupported auto-off using test profile 10](docs/images/limited.png)
+![DashHub editor showing the four widgets and sidetone style options](docs/images/store-editor.png)
 
 ## Requirements
 
