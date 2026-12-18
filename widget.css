@@ -1,0 +1,42 @@
+.headsetcontrol-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.25em;
+    padding-inline: 0.8em;
+    text-align: left;
+}
+
+.headsetcontrol-reading {
+    font-size: 1.7em;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.headsetcontrol-detail {
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 0.82em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.headsetcontrol-meter {
+    height: 0.2em;
+    overflow: hidden;
+    border-radius: 1em;
+    background: var(--line);
+}
+
+.headsetcontrol-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.headsetcontrol-meter > .low {
+    background: #f0886f;
+}
