@@ -8,13 +8,21 @@ See your headset’s battery percentage and charging state on your DashHub scree
 - [HeadsetControl 4.4 or later](https://github.com/Sapd/HeadsetControl/releases) on the computer running DashHub.
 - One [supported headset](https://github.com/Sapd/HeadsetControl#supported-devices) connected to that computer. Available controls vary by model and operating system.
 
-## Battery tile previews
+## DashHub screenshots
 
-Dark and light examples use sample headset data.
+These captures show the extension running in DashHub 0.4.2 with HeadsetControl’s built-in test headset. The battery tile and control buttons are rendered by DashHub. The buttons are examples you can add in the editor.
 
-| Dark | Light |
+### Nest Hub dimensions (1024 × 600)
+
+| Dark mode | Light mode |
 | --- | --- |
-| ![Headset battery tile showing 78 percent](docs/images/battery-dark.png) | ![Headset battery tile showing 64 percent and charging](docs/images/battery-light.png) |
+| ![DashHub headset controls in dark mode at 1024 by 600](docs/images/battery-dark.png) | ![DashHub headset controls in light mode at 1024 by 600](docs/images/battery-light.png) |
+
+### Phone portrait (390 × 844)
+
+| Dark mode | Light mode |
+| --- | --- |
+| ![DashHub headset controls in dark mode on a portrait phone viewport](docs/images/phone-dark.png) | ![DashHub headset controls in light mode on a portrait phone viewport](docs/images/phone-light.png) |
 
 ## Install locally
 
