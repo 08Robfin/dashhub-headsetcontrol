@@ -13,33 +13,19 @@ See your headset’s battery percentage and charging state on your DashHub scree
 | Widget | What you can do |
 | --- | --- |
 | Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. |
-| Sidetone | Choose Off, 64 or 128. |
+| Sidetone | Use On/Off, numbered levels or a slider, depending on the headset. |
 | Headset lights | Switch the lights on or off. |
-| Auto-off | Disable the timer or choose 15 or 30 minutes. |
+| Auto-off | Slide to 0 (Off) or 1–90 minutes and tap Set. |
 
-The control buttons send commands. They do not show the current hardware setting. For custom levels and times, use the actions below.
+Sliders preview a requested value. Tap **Set** to send it. Numbered and On/Off buttons send immediately. These controls do not display the current hardware setting. Unsupported widgets show a message and disable their controls.
+
+**Sidetone detection** uses the driver name from HeadsetControl and [driver mappings](https://github.com/Sapd/HeadsetControl/tree/7821938/lib/devices). HyperX Cloud 3, III S Wireless, II Wireless (Kingston) and Alpha S use On/Off. SteelSeries Arctis 7+, Nova 3, Nova 7 and Nova Pro Wireless use Off and levels 1–3. Nova (5/5X) uses a 0–10 slider. Other supported models use the CLI’s 0–128 scale, which can map several values to the same hardware step. Override this under **Extensions → HeadsetControl → Sidetone control** if needed. The override applies to the connected headset until you restore Automatic. Automations still use the CLI scale.
 
 ## Windows setup
 
 If you see **Check HeadsetControl**, install [HeadsetControl](https://github.com/Sapd/HeadsetControl/releases) on the PC running DashHub. The extension does not include the program. Restart DashHub after installing. If automatic detection fails, find `headsetcontrol.exe` in File Explorer, right-click it, choose **Copy as path**, and paste that into **Extensions → HeadsetControl → HeadsetControl executable**. Save and retry on the dashboard.
 
 To check a portable copy, open PowerShell in its folder and run `.\headsetcontrol.exe -b -o json`. If no level is reported, turn on the headset and check its USB receiver and model support. Some devices only report charging while plugged in.
-
-## Earlier battery widget screenshots
-
-These captures show the extension running in DashHub 0.4.2 with HeadsetControl’s built-in test headset. The battery tile and control buttons are rendered by DashHub. The buttons are examples you can add in the editor.
-
-### Nest Hub dimensions (1024 × 600)
-
-| Dark mode | Light mode |
-| --- | --- |
-| ![DashHub headset controls in dark mode at 1024 by 600](docs/images/battery-dark.png) | ![DashHub headset controls in light mode at 1024 by 600](docs/images/battery-light.png) |
-
-### Phone portrait (390 × 844)
-
-| Dark mode | Light mode |
-| --- | --- |
-| ![DashHub headset controls in dark mode on a portrait phone viewport](docs/images/phone-dark.png) | ![DashHub headset controls in light mode on a portrait phone viewport](docs/images/phone-light.png) |
 
 ## Install locally
 

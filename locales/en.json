@@ -36,5 +36,15 @@
   "headsetcontrol.retry": "Retry",
   "headsetcontrol.instructions": "Install HeadsetControl 4.4 or later on the DashHub computer. On Windows, open Extensions → HeadsetControl and paste the full path to headsetcontrol.exe into HeadsetControl executable. Save and retry.",
   "headsetcontrol.check": "Turn on the headset and connect its USB receiver. Check the battery on the DashHub computer with the command below.",
-  "headsetcontrol.minutes_short": "{count} min"
+  "headsetcontrol.minutes_short": "{count} min",
+  "headsetcontrol.mode": "Sidetone control",
+  "headsetcontrol.auto": "Automatic by headset model",
+  "headsetcontrol.switch": "Off / On",
+  "headsetcontrol.three": "Off / 1 / 2 / 3",
+  "headsetcontrol.slider": "Slider (0–128)",
+  "headsetcontrol.unknown": "Could not read headset features",
+  "headsetcontrol.not_supported": "Your headset does not support this feature.",
+  "headsetcontrol.apply": "Set",
+  "headsetcontrol.target": "Target · {value}",
+  "headsetcontrol.setup_control": "Check Extensions → HeadsetControl"
 }

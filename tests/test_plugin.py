@@ -38,3 +38,29 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
         for name in ("battery", "lights", "sidetone", "auto_off"):
             action = "read_battery" if name == "battery" else name
             self.assertEqual(widgets["headsetcontrol." + name], ["headsetcontrol." + action])
+
+    async def test_automatic_and_manual_modes(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        for model, mode in [
+            ("HyperX Cloud 3", "switch"),
+            ("SteelSeries Arctis Nova 7", "three"),
+            ("SteelSeries Arctis Nova (5/5X)", "nova5"),
+            ("Other", "slider"),
+        ]:
+            device = {"device": model, "capabilities": ["CAP_SIDETONE"]}
+            self.plugin._query = AsyncMock(return_value={"devices": [device]})
+            await self.plugin.poll()
+            state = self.plugin.publish.call_args.args[0]
+            self.assertEqual(state["sidetone_mode"], mode)
+            self.assertEqual(state["capabilities"], ["CAP_SIDETONE"])
+            self.assertEqual(state["status"], "unsupported")
+        self.plugin.config["sidetone_mode"] = "three"
+        await self.plugin.poll()
+        self.assertEqual(self.plugin.publish.call_args.args[0]["sidetone_mode"], "three")
+
+    async def test_unsupported_lights_never_sent(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        self.plugin._query = AsyncMock(return_value={"devices": [{"capabilities": []}]})
+        with self.assertRaisesRegex(RuntimeError, "not_supported"):
+            await self.plugin.lights(True)
+        self.plugin._query.assert_awaited_once_with("headsetcontrol", "--capabilities")

@@ -98,3 +98,37 @@
     overflow: visible;
     text-overflow: clip;
 }
+
+.headsetcontrol-control {
+    white-space: normal;
+    line-height: 1.15;
+}
+
+.headsetcontrol-slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5em;
+    grid-template-rows: auto 1fr;
+    column-gap: 0.6em;
+    min-height: 0;
+}
+
+.headsetcontrol-slider output {
+    font-size: 0.85em;
+    font-variant-numeric: tabular-nums;
+}
+
+.headsetcontrol-slider input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--accent);
+    touch-action: none;
+}
+
+.headsetcontrol-slider .key {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    border-radius: 0.6em;
+    background: var(--raise);
+}

@@ -43,27 +43,59 @@ function Battery({ w }) {
 
 registerWidget("headsetcontrol.battery", Battery);
 
-function registerControl(action, field, values) {
+// Values inside each driver's input buckets, including true zero for Off.
+const threeLevels = [0, 40, 70, 128];
+const nova5 = [0, 16, 27, 38, 49, 60, 71, 82, 93, 104, 128];
+
+function Slider({ title, minutes, levels, send }) {
+    const [draft, setDraft] = window.DashHub.hooks.useState(null);
+    const max = minutes ? 90 : levels ? levels.length - 1 : 128;
+    const value = !draft ? t("headsetcontrol.off")
+        : minutes ? t("headsetcontrol.minutes_short", { count: draft }) : String(draft);
+    return html`<div class="headsetcontrol-slider">
+        <output>${t("headsetcontrol.target", { value })}</output>
+        <input type="range" min="0" max=${max} step="1" value=${draft ?? 0}
+            aria-label=${title} aria-valuetext=${value}
+            onInput=${e => setDraft(Number(e.currentTarget.value))} />
+        <${Key} label=${title + " · " + t("headsetcontrol.apply") + " " + value}
+            onPress=${() => send(levels ? levels[draft ?? 0] : draft ?? 0)}>
+            ${t("headsetcontrol.apply")}
+        <//>
+    </div>`;
+}
+
+function registerControl(action, field, capability) {
     registerWidget(`headsetcontrol.${action}`, function Control({ w }) {
-        const presets = values.map(value => {
-            if (!value) return [value, t("headsetcontrol.off")];
-            if (value === true) return [value, t("headsetcontrol.on")];
-            return [value, field === "minutes" ? t("headsetcontrol.minutes_short", { count: value }) : String(value)];
-        });
+        const data = state.value.headsetcontrol ?? {};
         const title = t(`headsetcontrol.${action}_widget`);
-        return html`<div class="headsetcontrol-control">
-            <strong>${title}</strong>
-            <div class="headsetcontrol-options">
-                ${presets.map(([value, label]) => html`
-                    <${Key} key=${String(value)} label=${`${title} · ${label}`}
-                        onPress=${() => run(w, `headsetcontrol.${action}`, { [field]: value })}>
-                        ${label}
-                    <//>`)}
-            </div>
-        </div>`;
+        const send = value => run(w, `headsetcontrol.${action}`, { [field]: value });
+        const mode = data.sidetone_mode;
+        const lights = action === "lights";
+        let body;
+        if (!Array.isArray(data.capabilities)) {
+            const reason = data.status === "setup" ? "setup_control"
+                : ["multiple", "no_headset"].includes(data.status) ? data.status
+                : data.status ? "unknown" : "waiting";
+            body = t(`headsetcontrol.${reason}`);
+        } else if (!data.capabilities.includes(capability)) {
+            body = t("headsetcontrol.not_supported");
+        } else if (lights || (action === "sidetone" && ["switch", "three"].includes(mode))) {
+            const options = lights ? [false, true] : mode === "switch" ? [0, 128] : threeLevels;
+            body = html`<div class="headsetcontrol-options">
+                ${options.map((value, i) => {
+                    const label = !i ? t("headsetcontrol.off") : options.length === 2 ? t("headsetcontrol.on") : i;
+                    return html`<${Key} key=${i} label=${`${title} · ${label}`}
+                        onPress=${() => send(value)}>${label}<//>`;
+                })}
+            </div>`;
+        } else {
+            body = html`<${Slider} key=${data.device + mode} title=${title} minutes=${action === "auto_off"}
+                levels=${action === "sidetone" && mode === "nova5" ? nova5 : null} send=${send} />`;
+        }
+        return html`<div class="headsetcontrol-control"><strong>${title}</strong>${body}</div>`;
     });
 }
 
-registerControl("sidetone", "level", [0, 64, 128]);
-registerControl("lights", "enabled", [false, true]);
-registerControl("auto_off", "minutes", [0, 15, 30]);
+registerControl("sidetone", "level", "CAP_SIDETONE");
+registerControl("lights", "enabled", "CAP_LIGHTS");
+registerControl("auto_off", "minutes", "CAP_INACTIVE_TIME");

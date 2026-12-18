@@ -8,6 +8,21 @@ from pathlib import Path
 from dashhub.api import Plugin, action, field
 
 
+# Match the CLI's driver name (device), not the USB product description.
+# Source: Sapd/HeadsetControl@7821938, lib/devices/*::setSidetone.
+SIDETONE_MODES = {
+    "HyperX Cloud II Wireless (Kingston)": "switch",
+    "HyperX Cloud 3": "switch",
+    "HyperX Cloud III S Wireless": "switch",
+    "HyperX Cloud Alpha S": "switch",
+    "SteelSeries Arctis 7+": "three",
+    "SteelSeries Arctis Nova 3": "three",
+    "SteelSeries Arctis Nova 7": "three",
+    "SteelSeries Arctis Nova Pro Wireless": "three",
+    "SteelSeries Arctis Nova (5/5X)": "nova5",
+}
+
+
 def installed_executables():
     if os.name == "nt":
         for key in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
@@ -31,6 +46,8 @@ class HeadsetControl(Plugin):
     icon = "headphones"
     interval = 30
     settings = [
+        field("sidetone_mode", "headsetcontrol.mode", kind="select", default="auto",
+              choices=[(key, "headsetcontrol." + key) for key in ("auto", "switch", "three", "slider")]),
         field("executable", "headsetcontrol.executable", help="headsetcontrol.executable_help"),
     ]
     widgets = [
@@ -117,6 +134,12 @@ class HeadsetControl(Plugin):
                 return
 
             device = devices[0]
+            capabilities = device.get("capabilities")
+            if not isinstance(capabilities, list):
+                capabilities = None
+            mode = self.config.get("sidetone_mode", "auto")
+            if mode == "auto":
+                mode = SIDETONE_MODES.get(device.get("device"), "slider")
             battery = device.get("battery") or {}
             raw_status = battery.get("status")
             level = battery.get("level")
@@ -125,7 +148,7 @@ class HeadsetControl(Plugin):
                 status = "charging"
             elif raw_status == "BATTERY_AVAILABLE":
                 status = "available"
-            elif "CAP_BATTERY_STATUS" not in device.get("capabilities", []):
+            elif capabilities is not None and "CAP_BATTERY_STATUS" not in capabilities:
                 status = "unsupported"
             percent = (
                 level
@@ -135,6 +158,8 @@ class HeadsetControl(Plugin):
             if status == "available" and percent is None:
                 status = "unavailable"
             self.publish({
+                "capabilities": capabilities,
+                "sidetone_mode": mode,
                 "device": device.get("product") or device.get("device"),
                 "battery_percent": percent,
                 "charging": status == "charging",
@@ -143,7 +168,18 @@ class HeadsetControl(Plugin):
 
     async def _set(self, flag, value, capability):
         async with self._lock:
-            result = await self._query(self._executable(), flag, str(value))
+            executable = self._executable()
+            # Recheck after hot-plugging and for direct automation calls.
+            devices = (await self._query(executable, "--capabilities"))["devices"]
+            if len(devices) != 1:
+                reason = "multiple" if devices else "no_headset"
+                raise RuntimeError(self.t(f"headsetcontrol.{reason}"))
+            caps = devices[0].get("capabilities")
+            if not isinstance(caps, list):
+                raise RuntimeError(self.t("headsetcontrol.unknown"))
+            if capability not in caps:
+                raise RuntimeError(self.t("headsetcontrol.not_supported"))
+            result = await self._query(executable, flag, str(value))
             devices = result["devices"]
             if not devices:
                 raise RuntimeError(self.t("headsetcontrol.no_headset"))
