@@ -1,50 +1,22 @@
 .headsetcontrol-tile {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 0.25em;
-    padding-inline: 0.8em;
-    text-align: left;
-}
-
-.headsetcontrol-reading {
-    font-size: 1.7em;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-}
-
-.headsetcontrol-detail {
-    overflow: hidden;
-    color: var(--text-2);
-    font-size: 0.82em;
     white-space: normal;
+    padding: 0.5em;
+}
+
+.headsetcontrol-heading {
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    font-weight: 500;
     overflow-wrap: anywhere;
 }
 
-.headsetcontrol-meter {
-    height: 0.2em;
-    overflow: hidden;
-    border-radius: 1em;
-    background: var(--line);
+.headsetcontrol-battery {
+    text-align: left;
 }
 
-.headsetcontrol-meter > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--accent);
-}
-
-.headsetcontrol-meter > .low {
-    background: #f0886f;
-}
-
-.headsetcontrol-status {
-    font-weight: 650;
-    line-height: 1.15;
-    white-space: normal;
+.headsetcontrol-battery .bar.high {
+    --accent-hi: #ec735f;
 }
 
 .headsetcontrol-help {
@@ -66,7 +38,7 @@
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     padding: 0.5em;
     gap: 0.4em;
     text-align: center;
@@ -86,7 +58,11 @@
     flex: 1;
     min-width: 0;
     font-size: 0.9em;
-    background: var(--line);
+    gap: 0.25em;
+}
+
+.headsetcontrol-options > .key:not(.on) {
+    background: var(--raise);
 }
 
 .headsetcontrol-help > * {
@@ -104,31 +80,48 @@
     line-height: 1.15;
 }
 
-.headsetcontrol-slider {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 3.5em;
-    grid-template-rows: auto 1fr;
-    column-gap: 0.6em;
-    min-height: 0;
+.headsetcontrol-control small {
+    color: var(--text-2);
+    font-weight: 400;
 }
 
-.headsetcontrol-slider output {
-    font-size: 0.85em;
-    font-variant-numeric: tabular-nums;
-}
-
+/* DashHub provides the slider paint. A native range handles touch and keyboard. */
 .headsetcontrol-slider input {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    min-width: 0;
+    height: 100%;
     margin: 0;
-    accent-color: var(--accent);
+    opacity: 0;
+    cursor: pointer;
     touch-action: none;
 }
 
-.headsetcontrol-slider .key {
-    position: relative;
-    grid-column: 2;
-    grid-row: 1 / 3;
-    border-radius: 0.6em;
-    background: var(--raise);
+.headsetcontrol-slider.v input {
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+
+.headsetcontrol-slider:has(input:focus-visible) {
+    outline: 2px solid var(--accent-hi);
+    outline-offset: -3px;
+}
+
+@container (max-height: 90px) {
+    .headsetcontrol-options .key svg {
+        display: none;
+    }
+}
+
+@container (min-height: 140px) {
+    .headsetcontrol-battery .bar-text {
+        font-size: 1.4em;
+    }
+    .headsetcontrol-battery .bar-track {
+        height: 7px;
+    }
+    .headsetcontrol-control {
+        padding: 1em;
+        gap: 0.7em;
+    }
 }

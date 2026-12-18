@@ -2,6 +2,18 @@
 
 See your headset’s battery percentage and charging state on your DashHub screen. Drag any of four widgets from the HeadsetControl library onto your dashboard. Sidetone is how much of your own microphone you hear in the headset.
 
+[Download the extension ZIP](https://github.com/08Robfin/dashhub-headsetcontrol/releases/latest/download/dashhub-headsetcontrol.zip) · [Windows setup](#windows-setup) · [Install locally](#install-locally)
+
+## Screenshots
+
+Captured in the running [DashHub app](https://github.com/08Robfin/DashHub/tree/68afaff) with HeadsetControl 4.4.0’s built-in test device. The 42% reading comes from that device. All four tiles come from the extension library.
+
+![DashHub library showing all four widgets and the sidetone style controls](docs/images/styles.png)
+
+![Dashboard with battery, sidetone, lights and auto-off](docs/images/dashboard.png)
+
+[View the library](docs/images/editor.png) · [View a phone layout with unsupported auto-off using test profile 10](docs/images/limited.png)
+
 ## Requirements
 
 - DashHub 0.4.2 or later.
@@ -15,11 +27,17 @@ See your headset’s battery percentage and charging state on your DashHub scree
 | Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. |
 | Sidetone | Use On/Off, numbered levels or a slider, depending on the headset. |
 | Headset lights | Switch the lights on or off. |
-| Auto-off | Slide to 0 (Off) or 1–90 minutes and tap Set. |
+| Auto-off | Drag to 0 (Off) or 1–90 minutes. |
 
-Sliders preview a requested value. Tap **Set** to send it. Numbered and On/Off buttons send immediately. These controls do not display the current hardware setting. Unsupported widgets show a message and disable their controls.
+Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. **Requested** is the last value you chose on this screen. Many headsets cannot report their current settings. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
 
-**Sidetone detection** uses the driver name from HeadsetControl and [driver mappings](https://github.com/Sapd/HeadsetControl/tree/7821938/lib/devices). HyperX Cloud 3, III S Wireless, II Wireless (Kingston) and Alpha S use On/Off. SteelSeries Arctis 7+, Nova 3, Nova 7 and Nova Pro Wireless use Off and levels 1–3. Nova (5/5X) uses a 0–10 slider. Other supported models use the CLI’s 0–128 scale, which can map several values to the same hardware step. Override this under **Extensions → HeadsetControl → Sidetone control** if needed. The override applies to the connected headset until you restore Automatic. Automations still use the CLI scale.
+## Compatibility
+
+Each widget checks the capabilities HeadsetControl reports, including on models unknown to this extension. Unsupported controls show a message. Headsets without battery reporting can still use their supported controls. Support varies by model, connection and operating system.
+
+Sidetone uses [driver mappings](https://github.com/Sapd/HeadsetControl/tree/4.4.0/lib/devices) for known models. Examples include On/Off on HyperX Cloud 3, Off and levels 1–3 on SteelSeries Arctis Nova 7, and Low/Medium/High on Poly Voyager Focus 2 (BT700). Other drivers use stepped sliders or the standard 0–128 command range. Several slider positions may correspond to the same hardware step. Use **Extensions → HeadsetControl → Sidetone control** to override automatic selection. Automations use the command range directly.
+
+The compatibility test uses simulated responses based on the [4.4.0 device table](https://github.com/Sapd/HeadsetControl/blob/4.4.0/README.md#supported-devices). It checks all 60 hardware entries. Physical devices have not been tested.
 
 ## Windows setup
 
@@ -46,11 +64,11 @@ Assign any of these actions to a DashHub button or automation.
 | Set headset auto-off timer | 0–90 minutes, where 0 disables the timer |
 | Refresh headset battery | Updates the battery tile |
 
-The first version targets one supported headset at a time. Unplug other supported headset dongles if DashHub shows **Connect one supported headset at a time**. Individual controls depend on your headset. Some models report charging without giving a percentage. To check what HeadsetControl itself sees, run `headsetcontrol -b -o json` with the headset powered on and connected to the DashHub host.
+This extension targets one supported headset at a time. Unplug other supported headset dongles if DashHub shows **Connect one supported headset at a time**. Individual controls depend on your headset. Some models report charging without giving a percentage. To check what HeadsetControl itself sees, run `headsetcontrol -b -o json` with the headset powered on and connected to the DashHub host.
 
 ## Privacy and data
 
-The extension calls HeadsetControl on the DashHub computer. HeadsetControl reads the headset over its USB connection or wireless dongle. DashHub shares the headset name, battery percentage and charging status with connected screens. Use DashHub’s screen permissions to manage who can view the dashboard and run actions.
+The extension calls HeadsetControl on the DashHub computer. HeadsetControl reads the headset over its USB connection or wireless dongle. DashHub shares the headset name, supported features, reported sidetone, battery percentage and charging status with connected screens. Use DashHub’s screen permissions to manage who can view the dashboard and run actions.
 
 Your executable path is saved in DashHub’s extension settings. Button and automation settings are saved in your DashHub configuration. The extension makes no internet requests and uses no accounts, analytics or API keys.
 

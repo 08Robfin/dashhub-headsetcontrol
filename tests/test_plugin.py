@@ -51,12 +51,12 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
             self.plugin._query = AsyncMock(return_value={"devices": [device]})
             await self.plugin.poll()
             state = self.plugin.publish.call_args.args[0]
-            self.assertEqual(state["sidetone_mode"], mode)
+            self.assertEqual(state["sidetone"]["mode"], mode)
             self.assertEqual(state["capabilities"], ["CAP_SIDETONE"])
             self.assertEqual(state["status"], "unsupported")
         self.plugin.config["sidetone_mode"] = "three"
         await self.plugin.poll()
-        self.assertEqual(self.plugin.publish.call_args.args[0]["sidetone_mode"], "three")
+        self.assertEqual(self.plugin.publish.call_args.args[0]["sidetone"]["mode"], "three")
 
     async def test_unsupported_lights_never_sent(self):
         self.plugin._executable = lambda: "headsetcontrol"
@@ -64,3 +64,16 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeError, "not_supported"):
             await self.plugin.lights(True)
         self.plugin._query.assert_awaited_once_with("headsetcontrol", "--capabilities")
+
+    async def test_supported_commands(self):
+        self.plugin._executable = lambda: "headsetcontrol"
+        for action, value, cap, flag, expected in [
+            (self.plugin.lights, False, "CAP_LIGHTS", "-l", "0"),
+            (self.plugin.sidetone, 70, "CAP_SIDETONE", "-s", "70"),
+            (self.plugin.auto_off, 30, "CAP_INACTIVE_TIME", "-i", "30"),
+        ]:
+            payload = {"devices": [{"capabilities": [cap]}],
+                       "actions": [{"capability": cap, "status": "success"}]}
+            self.plugin._query = AsyncMock(return_value=payload)
+            await action(value)
+            self.plugin._query.assert_awaited_with("headsetcontrol", flag, expected)

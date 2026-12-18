@@ -20,7 +20,51 @@ SIDETONE_MODES = {
     "SteelSeries Arctis Nova 7": "three",
     "SteelSeries Arctis Nova Pro Wireless": "three",
     "SteelSeries Arctis Nova (5/5X)": "nova5",
+    "Plantronics Voyager 8200 UC (BT600)": "poly",
+    "Poly Voyager Focus 2 (BT700)": "poly",
+    "Jabra Link 380 (paired headset)": "jabra",
+    "Jabra Link 390 (paired headset)": "jabra",
+    "Jabra Evolve2 65 Flex (USB)": "jabra",
+    "Jabra Evolve3 75 (USB)": "jabra",
+    "Sennheiser GSP 370": "gsp",
 }
+
+# These drivers truncate input * maximum / 128. Round up when inverting.
+LINEAR_STEPS = {
+    "SteelSeries Arctis Nova 3P Wireless": 10,
+    "SteelSeries Arctis Nova Pro Omni": 10,
+    "SteelSeries Arctis Pro Wireless": 9,
+    "Lenovo Wireless VoIP Headset": 5,
+    "HyperX Cloud Alpha 2 Wireless": 20,
+    "Sony INZONE H5": 50,
+    "Sony INZONE H9 II": 50,
+}
+
+LEVELS = {
+    "switch": [0, 128],
+    "three": [0, 40, 70, 128],
+    "nova5": [0, 16, 27, 38, 49, 60, 71, 82, 93, 104, 128],
+    "poly": [0, 64, 128],
+    "jabra": [0, 10, 31, 52, 73, 94, 128],
+    "gsp": [0] + [1 + (i * 127 + 9) // 10 for i in range(11)],
+}
+
+
+def sidetone_control(device, preference):
+    driver = device.get("device")
+    mode = SIDETONE_MODES.get(driver, "slider") if preference == "auto" else preference
+    levels = LEVELS.get(mode)
+    if preference == "auto" and driver in LINEAR_STEPS:
+        maximum = LINEAR_STEPS[driver]
+        levels = [(i * 128 + maximum - 1) // maximum for i in range(maximum + 1)]
+    reading = device.get("sidetone") or {}
+    current = reading.get("level") if isinstance(reading, dict) else None
+    if type(current) is not int or not 0 <= current <= 128:
+        current = None
+    return {
+        "mode": mode, "levels": levels, "current": current,
+        "name": reading.get("name") if current is not None else None,
+    }
 
 
 def installed_executables():
@@ -37,6 +81,20 @@ def installed_executables():
     else:
         yield Path("/opt/homebrew/bin/headsetcontrol")
         yield Path("/usr/local/bin/headsetcontrol")
+
+
+def slider_fields(icon):
+    # Keep the field names and values aligned with DashHub web/src/core/registry.ts.
+    return [
+        field("label", "headsetcontrol.text"),
+        field("icon", "headsetcontrol.icon", kind="icon", default=icon),
+        field("design", "headsetcontrol.style", kind="variant", default="fill",
+              choices=[(key, "headsetcontrol." + key) for key in ("fill", "glass", "rail", "seg")]),
+        field("direction", "headsetcontrol.direction", kind="select", default="auto",
+              choices=[("auto", "headsetcontrol.shape"), ("v", "headsetcontrol.vertical"),
+                       ("h", "headsetcontrol.horizontal")]),
+        field("showValue", "headsetcontrol.show_value", kind="bool", default=True),
+    ]
 
 
 class HeadsetControl(Plugin):
@@ -61,7 +119,8 @@ class HeadsetControl(Plugin):
         ),
         *[
             dict(type=f"headsetcontrol.{key}", label=f"headsetcontrol.{key}_widget",
-                 icon=icon, w=4, h=2, may=[f"headsetcontrol.{key}"])
+                 icon=icon, w=4, h=2, fields=slider_fields(icon) if key != "lights" else [],
+                 may=[f"headsetcontrol.{key}"])
             for key, icon in (("sidetone", "mic"), ("lights", "lightbulb"), ("auto_off", "timer"))
         ],
     ]
@@ -137,9 +196,7 @@ class HeadsetControl(Plugin):
             capabilities = device.get("capabilities")
             if not isinstance(capabilities, list):
                 capabilities = None
-            mode = self.config.get("sidetone_mode", "auto")
-            if mode == "auto":
-                mode = SIDETONE_MODES.get(device.get("device"), "slider")
+            control = sidetone_control(device, self.config.get("sidetone_mode") or "auto")
             battery = device.get("battery") or {}
             raw_status = battery.get("status")
             level = battery.get("level")
@@ -159,7 +216,7 @@ class HeadsetControl(Plugin):
                 status = "unavailable"
             self.publish({
                 "capabilities": capabilities,
-                "sidetone_mode": mode,
+                "sidetone": control,
                 "device": device.get("product") or device.get("device"),
                 "battery_percent": percent,
                 "charging": status == "charging",

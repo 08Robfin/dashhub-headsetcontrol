@@ -1,4 +1,4 @@
-const { html, state, registerWidget, run, Key, openSheet, t } = window.DashHub;
+const { html, state, registerWidget, run, Key, Icon, Bar, openSheet, t } = window.DashHub;
 
 function Help({ w, close }) {
     const headset = state.value.headsetcontrol ?? {};
@@ -32,46 +32,72 @@ function Battery({ w }) {
         <${Key} class="headsetcontrol-tile" onPress=${press}
             label=${[headset.device, reading, needsHelp ? headset.message : status,
                 t(needsHelp ? "headsetcontrol.help" : "headsetcontrol.refresh")].filter(Boolean).join(" · ")}>
-            <span class=${hasLevel ? "headsetcontrol-reading" : "headsetcontrol-status"}>${reading}</span>
-            <span class="headsetcontrol-detail" title=${headset.message || detail}>${detail}</span>
-            ${hasLevel && html`<span class="headsetcontrol-meter" aria-hidden="true">
-                <span class=${percent <= 15 && !headset.charging ? "low" : ""} style=${{ width: `${percent}%` }}></span>
-            </span>`}
+            ${hasLevel ? html`<div class="bars headsetcontrol-battery">
+                <div class="headsetcontrol-heading">
+                    <${Icon} name=${headset.charging ? "battery-charging" : "headphones"} size=${22} />
+                    ${detail}
+                </div>
+                <${Bar} label=${t("headsetcontrol.available")} text=${reading} ratio=${percent / 100}
+                    alert=${percent <= 15 && !headset.charging ? 0 : 2} />
+            </div>` : html`<strong>${reading}</strong><span>${detail}</span>`}
         <//>
     `;
 }
 
 registerWidget("headsetcontrol.battery", Battery);
 
-// Values inside each driver's input buckets, including true zero for Off.
-const threeLevels = [0, 40, 70, 128];
-const nova5 = [0, 16, 27, 38, 49, 60, 71, 82, 93, 104, 128];
-
-function Slider({ title, minutes, levels, send }) {
-    const [draft, setDraft] = window.DashHub.hooks.useState(null);
+function Slider({ w, title, minutes, levels, send, current, reading }) {
+    const { useState, useRef, useEffect } = window.DashHub.hooks;
+    const [draft, setDraft] = useState(null);
+    const timer = useRef();
+    const keyboard = useRef(false);
+    useEffect(() => () => clearTimeout(timer.current), []);
     const max = minutes ? 90 : levels ? levels.length - 1 : 128;
-    const value = !draft ? t("headsetcontrol.off")
-        : minutes ? t("headsetcontrol.minutes_short", { count: draft }) : String(draft);
-    return html`<div class="headsetcontrol-slider">
-        <output>${t("headsetcontrol.target", { value })}</output>
-        <input type="range" min="0" max=${max} step="1" value=${draft ?? 0}
-            aria-label=${title} aria-valuetext=${value}
-            onInput=${e => setDraft(Number(e.currentTarget.value))} />
-        <${Key} label=${title + " · " + t("headsetcontrol.apply") + " " + value}
-            onPress=${() => send(levels ? levels[draft ?? 0] : draft ?? 0)}>
-            ${t("headsetcontrol.apply")}
-        <//>
+    const value = draft ?? current ?? 0;
+    const amount = draft === null && current == null ? t("headsetcontrol.adjust")
+        : !value ? t("headsetcontrol.off")
+        : minutes ? t("headsetcontrol.minutes_short", { count: value }) : String(value);
+    const label = draft !== null ? t("headsetcontrol.requested", { amount })
+        : reading ? t("headsetcontrol.current", { reading }) : amount;
+    function commit(event) {
+        const index = Number(event.currentTarget.value);
+        const apply = () => send(levels ? levels[index] : index);
+        clearTimeout(timer.current);
+        if (keyboard.current) timer.current = setTimeout(apply, 250);
+        else apply();
+    }
+    const design = w.design || "fill";
+    const vertical = w.direction === "v" || (w.direction !== "h" && w.h >= w.w);
+    const icon = w.icon || (minutes ? "timer" : "mic");
+    const rail = design !== "fill";
+    const fill = `${100 * value / max}%`;
+    const classes = ["slider", vertical ? "v" : "h", rail ? `rail d-${design}` : "", "headsetcontrol-slider"];
+    return html`<div data-noswipe class=${classes.join(" ")} style=${{ "--v": fill }}>
+        ${rail ? html`<div class="slider-rail"><i class="slider-rail-fill"></i><i class="slider-knob"></i></div>`
+            : html`<div class="slider-fill" style=${vertical ? { height: fill } : { width: fill }}></div>`}
+        ${design === "glass" && html`<span class="slider-ico"><${Icon} name=${icon} size=${22} /></span>`}
+        <span class="slider-tap"><${Icon} name=${icon} size=${24} /></span>
+        <span class="slider-label">${title}</span>
+        ${w.showValue !== false && html`<span class="slider-pct">${rail || vertical ? amount : label}</span>`}
+        <input type="range" min="0" max=${max} step="1" value=${value}
+            aria-label=${title} aria-valuetext=${label}
+            onPointerDown=${() => { keyboard.current = false; }}
+            onKeyDown=${() => { keyboard.current = true; }}
+            onInput=${e => setDraft(Number(e.currentTarget.value))}
+            onChange=${commit} />
     </div>`;
 }
 
 function registerControl(action, field, capability) {
     registerWidget(`headsetcontrol.${action}`, function Control({ w }) {
         const data = state.value.headsetcontrol ?? {};
-        const title = t(`headsetcontrol.${action}_widget`);
+        const title = w.label || t(`headsetcontrol.${action}_widget`);
         const send = value => run(w, `headsetcontrol.${action}`, { [field]: value });
-        const mode = data.sidetone_mode;
-        const lights = action === "lights";
+        const tone = action === "sidetone" ? data.sidetone : null;
+        const options = action === "lights" ? [false, true]
+            : tone?.levels?.length <= 4 ? tone.levels : null;
         let body;
+        let reading;
         if (!Array.isArray(data.capabilities)) {
             const reason = data.status === "setup" ? "setup_control"
                 : ["multiple", "no_headset"].includes(data.status) ? data.status
@@ -79,20 +105,36 @@ function registerControl(action, field, capability) {
             body = t(`headsetcontrol.${reason}`);
         } else if (!data.capabilities.includes(capability)) {
             body = t("headsetcontrol.not_supported");
-        } else if (lights || (action === "sidetone" && ["switch", "three"].includes(mode))) {
-            const options = lights ? [false, true] : mode === "switch" ? [0, 128] : threeLevels;
+        } else {
+            if (tone?.current != null) reading = tone.name;
+            const current = tone?.current == null ? null : !tone.levels ? tone.current
+                : tone.levels.reduce((best, n, i) => Math.abs(n - tone.current) <
+                    Math.abs(tone.levels[best] - tone.current) ? i : best, 0);
+            if (current != null && !reading) {
+                reading = tone.mode === "poly" ? t("headsetcontrol." + ["low", "medium", "high"][current])
+                    : !current ? t("headsetcontrol.off") : options?.length === 2 ? t("headsetcontrol.on") : String(current);
+            }
+            if (!options) {
+                return html`<${Slider} key=${JSON.stringify([data.device, tone?.levels, current])}
+                    title=${title} minutes=${action === "auto_off"} current=${current}
+                    w=${w} reading=${reading} levels=${tone?.levels} send=${send} />`;
+            }
             body = html`<div class="headsetcontrol-options">
                 ${options.map((value, i) => {
-                    const label = !i ? t("headsetcontrol.off") : options.length === 2 ? t("headsetcontrol.on") : i;
+                    const label = tone?.mode === "poly" ? t("headsetcontrol." + ["low", "medium", "high"][i])
+                        : !i ? t("headsetcontrol.off") : options.length === 2 ? t("headsetcontrol.on") : i;
                     return html`<${Key} key=${i} label=${`${title} · ${label}`}
-                        onPress=${() => send(value)}>${label}<//>`;
+                        active=${current === i} onPress=${() => send(value)}>
+                        ${options.length === 2 && html`<${Icon} size=${24}
+                            name=${tone ? (i ? "mic" : "mic-off") : (i ? "lightbulb" : "power")} />`}
+                        <span class="key-label">${label}</span>
+                    <//>`;
                 })}
             </div>`;
-        } else {
-            body = html`<${Slider} key=${data.device + mode} title=${title} minutes=${action === "auto_off"}
-                levels=${action === "sidetone" && mode === "nova5" ? nova5 : null} send=${send} />`;
         }
-        return html`<div class="headsetcontrol-control"><strong>${title}</strong>${body}</div>`;
+        return html`<div class="headsetcontrol-control"><strong>${title}
+            ${options && reading && html`<small> · ${t("headsetcontrol.current", { reading })}</small>`}
+            </strong>${body}</div>`;
     });
 }
 
