@@ -26,7 +26,7 @@ The screenshots show extension v0.2.1 running in DashHub 0.4.2 with HeadsetContr
 | Headset lights | Switch the lights on or off. |
 | Auto-off | Choose a supported preset or drag within the driver’s timer range. Off disables automatic shutoff. |
 
-Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. For sidetone, **Requested** is the last value you chose on this screen. For auto-off, **Command sent** means HeadsetControl reported a successful write. If the driver reports a different timeout, DashHub shows both values. The timer widget shows command feedback because the CLI does not read the current timer back. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
+Drag a slider and release to send one command. Buttons send immediately. **Current** is a headset reading. For sidetone, **Requested** is the last value you chose on this screen. For auto-off, **Command sent** means HeadsetControl reported a successful write. If the driver reports a different timeout, DashHub shows both values. The timer widget briefly shows **Command sent** after a successful write because the CLI does not read the current timer back. For sidetone and auto-off sliders, select the widget in the editor and open **Appearance** to choose Fill, Glass, Thin rail or Segments, change the icon and direction, or hide the value.
 
 ## Compatibility
 
@@ -60,7 +60,7 @@ Assign any of these actions to a DashHub button or automation.
 | --- | --- |
 | Set headset sidetone | 0–128, where 0 turns sidetone off |
 | Set headset lights | On or off |
-| Set headset auto-off timer | 0–90 minutes, subject to the connected model’s known presets and limits. A value of 0 disables auto-off. |
+| Set headset auto-off timer | 0–90 minutes, subject to the connected model’s known presets and limits. Buttons and automations reject unsupported values before sending a command. A value of 0 disables auto-off. |
 | Refresh headset battery | Updates the battery tile |
 
 This extension targets one supported headset at a time. Unplug other supported headset dongles if DashHub shows **Connect one supported headset at a time**. Individual controls depend on your headset. Some models report charging without giving a percentage. To check what HeadsetControl itself sees, run `headsetcontrol -b -o json` with the headset powered on and connected to the DashHub host.

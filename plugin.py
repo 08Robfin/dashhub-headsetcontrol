@@ -268,7 +268,8 @@ class HeadsetControl(Plugin):
                 presets = timer["presets"]
                 if presets is not None and value not in presets:
                     choices = ", ".join(str(minutes) for minutes in presets)
-                    raise ValueError(self.t("headsetcontrol.timer_presets_error", choices=choices))
+                    nearest = min((n for n in presets if n > 0), key=lambda n: (abs(n - value), n))
+                    raise ValueError(self.t("headsetcontrol.timer_presets_error", choices=choices, nearest=nearest))
                 if value > timer["maximum"]:
                     raise ValueError(self.t("headsetcontrol.range_error", max=timer["maximum"]))
             result = await self._query(executable, flag, str(value))

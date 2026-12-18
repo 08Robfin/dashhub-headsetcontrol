@@ -69,6 +69,6 @@
   "headsetcontrol.timer_saving": "Sending…",
   "headsetcontrol.timer_sent": "Command sent",
   "headsetcontrol.timer_changed": "You chose {wanted} min. HeadsetControl reported {actual} min.",
-  "headsetcontrol.timer_presets_error": "This headset supports these auto-off values in minutes: {choices}. Use 0 to turn auto-off off.",
+  "headsetcontrol.timer_presets_error": "Unsupported timeout. The nearest preset is {nearest} min. Choose from {choices} minutes. Use 0 to disable auto-off.",
   "headsetcontrol.timer_failed": "Could not set timer"
 }

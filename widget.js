@@ -50,10 +50,21 @@ function minutesLabel(value) {
     return value === 0 ? t("headsetcontrol.off") : t("headsetcontrol.minutes_short", { count: value });
 }
 
+function useTimerStatus() {
+    const { useState, useEffect } = window.DashHub.hooks;
+    const [status, setStatus] = useState(null);
+    useEffect(() => {
+        if (status !== "timer_sent") return;
+        const timeout = setTimeout(() => setStatus(null), 1800);
+        return () => clearTimeout(timeout);
+    }, [status]);
+    return [status, setStatus];
+}
+
 function AutoOffPresets({ title, presets, send }) {
     const { useState } = window.DashHub.hooks;
     const [selection, setSelection] = useState("");
-    const [status, setStatus] = useState("timer_choose");
+    const [status, setStatus] = useTimerStatus();
     async function apply(event) {
         const value = event.currentTarget.value;
         setSelection(value);
@@ -71,7 +82,7 @@ function AutoOffPresets({ title, presets, send }) {
             <option value="" disabled>${t("headsetcontrol.timer_choose")}</option>
             ${presets.map(value => html`<option key=${value} value=${String(value)}>${minutesLabel(value)}</option>`)}
         </select>
-        <small role="status">${status !== "timer_choose" && t("headsetcontrol." + status)}</small>
+        <small role="status">${status && t("headsetcontrol." + status)}</small>
     </div>`;
 }
 
@@ -81,7 +92,7 @@ function Slider({ w, title, minutes, maximum, levels, send, current, reading }) 
     const timer = useRef();
     const keyboard = useRef(false);
     useEffect(() => () => clearTimeout(timer.current), []);
-    const [timerStatus, setTimerStatus] = useState(null);
+    const [timerStatus, setTimerStatus] = useTimerStatus();
     const lastSend = useRef(0);
     const max = minutes ? maximum : levels ? levels.length - 1 : 128;
     const value = draft ?? current ?? 0;
@@ -122,6 +133,8 @@ function Slider({ w, title, minutes, maximum, levels, send, current, reading }) 
             onPointerDown=${() => { keyboard.current = false; }}
             onKeyDown=${() => { keyboard.current = true; }}
             onInput=${e => {
+                clearTimeout(timer.current);
+                lastSend.current++;
                 setDraft(Number(e.currentTarget.value));
                 if (minutes) setTimerStatus(null);
             }}

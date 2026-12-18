@@ -12,6 +12,9 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
         self.plugin.publish = Mock()
         await self.plugin.start()
 
+    def test_no_external_state_dependencies(self):
+        self.assertEqual(HeadsetControl.reads, ())
+
     async def test_levels(self):
         self.plugin._executable = lambda: "headsetcontrol"
         for status, level, expected in [
@@ -98,6 +101,7 @@ class BatteryTests(unittest.IsolatedAsyncioTestCase):
         self.plugin._executable = lambda: "headsetcontrol"
         for model, value, error in [
             ("Logitech G535", 20, "timer_presets_error"),
+            ("SteelSeries Arctis Pro Wireless", 1, "timer_presets_error"),
             ("HyperX Cloud II Wireless (Kingston)", 31, "range_error"),
         ]:
             with self.subTest(model=model, value=value):
