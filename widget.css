@@ -133,6 +133,36 @@
     }
 }
 
+/* Give square and portrait tiles room between the name and the meter. */
+@container (min-height: 110px) and (max-aspect-ratio: 3 / 2) {
+    .bars.headsetcontrol-battery {
+        justify-content: space-between;
+        padding-block: clamp(12px, 9cqh, 22px);
+    }
+
+    .headsetcontrol-battery .bar-track {
+        height: 6px;
+    }
+}
+
+@container (min-width: 260px) and (min-aspect-ratio: 2 / 1) {
+    .bars.headsetcontrol-battery {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .headsetcontrol-heading {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .headsetcontrol-battery .bar {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
 @container (max-height: 74px) and (max-width: 200px) {
     .bars.headsetcontrol-battery {
         flex-direction: column;
