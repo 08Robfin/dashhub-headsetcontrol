@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
   <title id="title">HeadsetControl for DashHub</title>
-  <rect width="256" height="256" fill="#123c60"/>
-  <rect width="256" height="256" rx="56" fill="#185b91"/>
-  <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M62 138v-12a66 66 0 0 1 132 0v24"/>
-    <rect x="62" y="130" width="30" height="49" rx="12"/>
-    <rect x="164" y="130" width="30" height="49" rx="12"/>
-    <path d="M179 179v3a15 15 0 0 1-15 15h-22"/>
+  <rect width="256" height="256" fill="#e0d7f6"/>
+  <g transform="rotate(-8 128 128)" fill="#352851">
+    <path d="M62 135v-8a66 66 0 0 1 132 0v8" fill="none" stroke="#352851" stroke-width="14" stroke-linecap="round"/>
+    <rect x="51" y="119" width="39" height="61" rx="16"/>
+    <rect x="166" y="119" width="39" height="61" rx="16"/>
+    <path d="M185 168v7a21 21 0 0 1-21 21h-25" fill="none" stroke="#352851" stroke-width="11" stroke-linecap="round"/>
+    <rect x="118" y="187" width="33" height="18" rx="9"/>
   </g>
-  <rect x="118" y="190" width="28" height="14" rx="7" fill="#fff"/>
 </svg>
