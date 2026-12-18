@@ -138,6 +138,8 @@ class HeadsetControl(Plugin):
             w=4,
             h=2,
             may=["headsetcontrol.read_battery"],
+            fields=[field("display_name", "headsetcontrol.display_name",
+                          help="headsetcontrol.display_name_help")],
         ),
         *[
             dict(type=f"headsetcontrol.{key}", label=f"headsetcontrol.{key}_widget",

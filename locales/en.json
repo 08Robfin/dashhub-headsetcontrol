@@ -3,6 +3,8 @@
   "headsetcontrol.description": "See your headset battery and control sidetone, lights, and the auto-off timer.",
   "headsetcontrol.executable": "HeadsetControl executable",
   "headsetcontrol.executable_help": "Leave blank for automatic detection or paste the full path to headsetcontrol.exe, including the filename.",
+  "headsetcontrol.display_name": "Display name",
+  "headsetcontrol.display_name_help": "Leave blank to show the headset’s detected name.",
   "headsetcontrol.battery": "Headset battery",
   "headsetcontrol.refresh": "Refresh headset battery",
   "headsetcontrol.waiting": "Waiting for headset",

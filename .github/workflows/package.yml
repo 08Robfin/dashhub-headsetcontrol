@@ -22,6 +22,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
-          git archive --format=zip --prefix=headsetcontrol/ -o dashhub-headsetcontrol.zip HEAD LICENSE README.md docs/images dashhub.json plugin.py locales/en.json widget.css widget.js
+          git archive --format=zip --prefix=headsetcontrol/ -o dashhub-headsetcontrol.zip HEAD LICENSE README.md headsetcontrol-logo.svg docs/images dashhub.json plugin.py locales/en.json widget.css widget.js
           unzip -t dashhub-headsetcontrol.zip
           gh release upload "$RELEASE_TAG" dashhub-headsetcontrol.zip

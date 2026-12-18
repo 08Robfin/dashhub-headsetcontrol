@@ -21,7 +21,7 @@ The screenshots show extension v0.2.1 running in DashHub 0.4.2 with HeadsetContr
 
 | Widget | What you can do |
 | --- | --- |
-| Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. |
+| Headset battery | See the reported percentage, charging state and low battery indicator. Tap a reading to refresh or tap an error for help and Retry. Set **Display name** on the widget to use a shorter label. Use **Appearance → Text size** to adjust the name and reading. |
 | Sidetone | Use On/Off, numbered levels or a slider, depending on the headset. |
 | Headset lights | Switch the lights on or off. |
 | Auto-off | Choose a supported preset or drag within the driver’s timer range. Off disables automatic shutoff. |

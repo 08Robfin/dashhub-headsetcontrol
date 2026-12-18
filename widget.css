@@ -5,14 +5,34 @@
 
 .headsetcontrol-heading {
     display: flex;
-    gap: 0.6em;
+    gap: 0.5em;
     align-items: center;
+    font-size: calc(14px * var(--ts, 1));
     font-weight: 500;
+    line-height: 1.25;
+}
+
+.headsetcontrol-heading svg {
+    flex: none;
+    width: 1.35em;
+    height: 1.35em;
+}
+
+.headsetcontrol-name {
+    min-width: 0;
     overflow-wrap: anywhere;
+    text-wrap: balance;
 }
 
 .headsetcontrol-battery {
     text-align: left;
+    gap: 7px;
+    padding-inline: clamp(8px, 7cqw, 16px);
+}
+
+.headsetcontrol-battery .bar-text {
+    font-size: calc(clamp(13px, 7cqw, 16px) * var(--ts, 1));
+    font-variant-numeric: tabular-nums;
 }
 
 .headsetcontrol-battery .bar.high {
@@ -113,13 +133,20 @@
     }
 }
 
+@container (max-height: 74px) and (max-width: 200px) {
+    .bars.headsetcontrol-battery {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding-block: 4px;
+    }
+
+    .headsetcontrol-battery .bar {
+        flex: none;
+    }
+}
+
 @container (min-height: 140px) {
-    .headsetcontrol-battery .bar-text {
-        font-size: 1.4em;
-    }
-    .headsetcontrol-battery .bar-track {
-        height: 7px;
-    }
     .headsetcontrol-control {
         padding: 1em;
         gap: 0.7em;
